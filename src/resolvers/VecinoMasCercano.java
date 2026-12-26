@@ -19,7 +19,7 @@ public class VecinoMasCercano {
 	}
 	private static RutaPeso VecinoCercanoVerticeAUX(RutaPeso acu,
 			Grafo grafo, int actual, boolean[] visitado2,int n) {
-		double mejor = Double.POSITIVE_INFINITY;
+		double mejor = Double.POSITIVE_INFINITY; //no tienes pq meter null q dara errores asi siempre es mejor
 		int mejorVertice = -1;
 		for (int j=n-1;j>=0;j--) {
 			Double mejor1 = grafo.getDistancia(actual, j);
@@ -40,6 +40,8 @@ public class VecinoMasCercano {
 		}
 		return rutaPeso_nueva;
 	}
+	
+	
 	public static RutaPeso VecinoCercanoVertice(Grafo grafo) {
 		RutaPeso mejor=new RutaPeso(new LinkedList<>(),Double.POSITIVE_INFINITY);
 		for (int i=0;i<grafo.getNumNodos();i++) {
