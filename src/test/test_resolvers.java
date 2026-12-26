@@ -14,20 +14,20 @@ public class test_resolvers {
 //    	long duration=(System.nanoTime()-start)/1000000;
 //    	System.out.println(duration);
 		
-    	Test1();
+    	Test1VecinoCercano();
     	
-    	Test2();
+    	Test2VecinoCercano();
     	
 
     }
 
 
-	private static void Test1() {
+	private static void Test1VecinoCercano() {
 		Grafo grafo=fabrica.generarGrafoRandomSI(200, 100, 1001, 543);
 		RutaPeso r=VecinoMasCercano.VecinoCercanoVertice(1,grafo );
 		System.out.println(r.toString());
 	}
-	public static void Test2() {
+	public static void Test2VecinoCercano() {
 		Grafo grafo=fabrica.generarGrafoRandomSI(5000, 100, 1001, 543);
 		long start=System.nanoTime();
 		RutaPeso r=VecinoMasCercano.VecinoCercanoVertice(1,grafo );
