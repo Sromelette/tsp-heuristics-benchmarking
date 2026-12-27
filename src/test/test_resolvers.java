@@ -14,12 +14,17 @@ public class test_resolvers {
 //    	long duration=(System.nanoTime()-start)/1000000;
 //    	System.out.println(duration);
 		
-    	Test1VecinoCercano();
+//    	Test1VecinoCercano();
+//    	
+//    	Test2VecinoCercano();
     	
-    	Test2VecinoCercano();
+    	TestGeneticoFuncionesBascicas();
     	
 
     }
+
+
+	
 
 
 	private static void Test1VecinoCercano() {
@@ -42,5 +47,16 @@ public class test_resolvers {
 	System.out.println(r.toString());
 	System.out.println(r2.toString());
 	}
-	
+	private static void TestGeneticoFuncionesBascicas() {
+		Grafo grafo=fabrica.generarGrafoRandomSI(5, 100, 1001, 543);
+		int[] ruta=new int[5];
+		Double coste = Genetico.calcularCosteV1(ruta, grafo);
+		System.out.println(coste.toString());
+		Double factorial=Genetico.getFactorial(50);
+		Double resta=(double) (50*50*50);
+		System.out.println(factorial.toString());
+		System.out.println(resta.toString());
+		
+		
+	}
 }
