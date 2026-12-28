@@ -6,9 +6,12 @@ import java.util.Set;
 
 import modelo.*;
 import resolvers.*;
-
+import java.util.Random;
 public class Genetico {
 	public static double calcularCosteV1(int[] ruta,Grafo grafo) {
+		if (ruta == null || ruta.length < 2) {
+	        return 0.0;
+	    }
 		double coste=0.0;
 		for (int i=1; i<ruta.length;i++) {
 			int origen=ruta[i-1];
@@ -20,14 +23,16 @@ public class Genetico {
 		return coste;
 	}
 	public static double[] calcularCosteCOMV1(int[][] rutas,Grafo grafo) {
+		
 		double[] costePorRuta = new double[rutas.length];
 		for (int j=0; j<rutas.length;j++) {
 			int[] ruta=rutas[j];
-			for (int i=0; i<ruta.length;i++) {
+			costePorRuta[j]=costePorRuta[j]+grafo.getDistancia(ruta[ruta.length-1], ruta[0]);
+			for (int i=1; i<ruta.length;i++) {
 				int origen=ruta[i-1];
 				int destino=ruta[i];
 				costePorRuta[j]=costePorRuta[j]+grafo.getDistancia(origen, destino);
-				costePorRuta[j]=costePorRuta[j]+grafo.getDistancia(ruta[ruta.length-1], ruta[0]);
+
 			}
 		}
 		//sumarle el ult para cerrar el ciclo
@@ -54,13 +59,35 @@ public class Genetico {
 	
 	public static double fitnessV1(double coste) {
 		
-		return null;
+		return 0.0;
 	}
 	public static int[] GeneticoV1(int mutts,int generaciones, int tamañoini,Grafo grafo) {
 		int n=grafo.getNumNodos();
-		
-		
+		int[][] rutas=new int[tamañoini][n];
+		rutas=generarRandomRutas(rutas,grafo,tamañoini);
+		for (int i=0;i<=generaciones;i++) {
+			
+		}
 		return null;
+	}
+	public static int[][] generarRandomRutas(int[][] rutas, Grafo grafo,int tamaño) {
+		//se escoge un num random de la n y las poblaciones seran suceciones desde ese num ej:
+		//num:2 ruta1=23451 ruta2:34512...
+		Random rand = new Random();
+		int original=rand.nextInt(0, grafo.getNumNodos());
+		for (int j=0; j<rutas.length;j++) {
+			int[] ruta=rutas[j]; //por cada ruta
+			//rutas[cada ruta][tamaño de la ruta(n)]
+			int siguiente = original;
+			
+			for (int i=0; i<ruta.length;i++) {
+				ruta[i]=siguiente;
+				siguiente+=1;
+			}
+			original+=1;
+		}
+		return rutas;
+		
 	}
 	public static double getFactorial(int n) {
 		double acu = 1;
