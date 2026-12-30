@@ -53,9 +53,9 @@ public class test_resolvers {
 		int[] ruta=new int[5];
 		Double coste = Genetico.calcularCosteV1(ruta, grafo);
 		System.out.println(coste.toString());
-		Double factorial=Genetico.getFactorial(50);
+		
 		Double resta=(double) (50*50*50);
-		System.out.println(factorial.toString());
+		
 		System.out.println(resta.toString());
 		
 		

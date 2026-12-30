@@ -22,7 +22,7 @@ public class Genetico {
 		coste=coste+grafo.getDistancia(ruta[ruta.length-1], ruta[0]);
 		return coste;
 	}
-	public static double[] calcularCosteCOMV1(int[][] rutas,Grafo grafo) {
+	private static double[] calcularCosteCOMV1(int[][] rutas,Grafo grafo) {
 		
 		double[] costePorRuta = new double[rutas.length+1];
 		double media=0.0;
@@ -60,7 +60,7 @@ public class Genetico {
 		return r;
 	}
 	
-	public static double fitnessV1(double coste) {
+	private static double fitnessV1(double coste) {
 		
 		return 0.0;
 	}
@@ -68,10 +68,38 @@ public class Genetico {
 		int n=grafo.getNumNodos();
 		int[][] rutas=new int[tamañoPoblacion][n];
 		int[][] poblacion = generarRandomRutas(rutas,grafo,tamañoPoblacion);
+		
 		for (int i=0;i<=generaciones;i++) {
 			int[] padres=seleccionarPadres(poblacion,grafo,tamañoPoblacion);
+			System.out.println("Generacion:"+i+", mejor actual:"+calcularCosteV1(poblacion[padres[0]],grafo));
 			//te da las referencias de los padres seleccionados para su repodruccion, se conservan los dos mejores para asegurar elitismo
+			poblacion=reproduccion(poblacion,padres,tamañoPoblacion,n);
 			
+		}
+		return null;
+	}
+	private static int[][] reproduccion(int[][] poblacion, int[] padres, int tamañoPoblacion,int n) {
+		int[][] poblacionNueva = new int[tamañoPoblacion][n];
+		poblacionNueva[0]=poblacion[padres[0]];
+		poblacionNueva[1]=poblacion[padres[1]];
+		//copiamos los dos mejores
+		for (int i=2;i<tamañoPoblacion;i++) {
+			Random rand = new Random();
+			int[] rutaPadre1 = poblacion[rand.nextInt()];
+			int[] rutaPadre2 = poblacion[rand.nextInt()];
+			int[] ruta=reproducir(rutaPadre1,rutaPadre2);
+			
+		}
+		return null;
+	}
+	private static int[] reproducir(int[] rutaPadre1, int[] rutaPadre2) {
+		
+		int n = rutaPadre1.length;
+		boolean[] visitada = new boolean[n];
+		int[] rutaHija = new int[n];
+		rutaHija[0]=rutaPadre1[0];
+		visitada[rutaHija[0]]=true;
+		for (int i=0;i<n;i++) {
 			
 		}
 		return null;
@@ -123,6 +151,7 @@ public class Genetico {
 		
 	}
 	
+
 	
 	
 	public static int[][] generarRandomRutas(int[][] rutas, Grafo grafo,int tamaño) {
@@ -144,7 +173,7 @@ public class Genetico {
 		return rutas;
 		
 	}
-	public static double getFactorial(int n) {
+	private static double getFactorial(int n) {
 		double acu = 1;
 		
 		for (int i=1;i<=n;i++) {
