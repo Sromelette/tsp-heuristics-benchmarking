@@ -69,6 +69,7 @@ public class test_resolvers {
 		rutas=Genetico.generarRandomRutas(rutas,grafo,tamañoini);
 		System.out.println(formatearMatriz(rutas,tamañoini,n));
 	}
+	//siguiente funcion generada enteramente con ia
 	public static String formatearMatriz(int[][] matriz, int maxFilas, int maxCols) {
 	    if (matriz == null) return "null";
 

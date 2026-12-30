@@ -24,19 +24,22 @@ public class Genetico {
 	}
 	public static double[] calcularCosteCOMV1(int[][] rutas,Grafo grafo) {
 		
-		double[] costePorRuta = new double[rutas.length];
+		double[] costePorRuta = new double[rutas.length+1];
+		double media=0.0;
 		for (int j=0; j<rutas.length;j++) {
 			int[] ruta=rutas[j];
 			costePorRuta[j]=costePorRuta[j]+grafo.getDistancia(ruta[ruta.length-1], ruta[0]);
+			media+=grafo.getDistancia(ruta[ruta.length-1], ruta[0]);
 			for (int i=1; i<ruta.length;i++) {
 				int origen=ruta[i-1];
 				int destino=ruta[i];
 				costePorRuta[j]=costePorRuta[j]+grafo.getDistancia(origen, destino);
-
+				media+=grafo.getDistancia(origen, destino);
 			}
 		}
-		//sumarle el ult para cerrar el ciclo
-
+		media=media/rutas.length;
+		costePorRuta[rutas.length]=media;
+		//el ultimo de coste por ruta lleva la media de todas
 		return costePorRuta;
 	}
 	public static boolean verificarRuta(int[] ruta,Grafo grafo) {
@@ -64,10 +67,37 @@ public class Genetico {
 	public static int[] GeneticoV1(int mutts,int generaciones, int tamañoini,Grafo grafo) {
 		int n=grafo.getNumNodos();
 		int[][] rutas=new int[tamañoini][n];
-		rutas=generarRandomRutas(rutas,grafo,tamañoini);
+		int[][] poblacion = generarRandomRutas(rutas,grafo,tamañoini);
 		for (int i=0;i<=generaciones;i++) {
+			int[] padres=selecionarPadres(poblacion,grafo);
 			
 		}
+		return null;
+	}
+	private static int[] selecionarPadres(int[][] poblacion, Grafo grafo) {
+		double[] costes = calcularCosteCOMV1(poblacion, grafo);
+		int primero = -1;
+		int segundo = -1;
+		double mejorCoste = Double.POSITIVE_INFINITY;
+		double segundoCoste = Double.POSITIVE_INFINITY;
+
+		for (int i = 0; i < costes.length; i++) {
+		    double c = costes[i];
+		    if (c < mejorCoste) {
+		        segundoCoste = mejorCoste;
+		        segundo = primero;
+		        mejorCoste = c;
+		        primero = i;
+		    } else if (c < segundoCoste) {
+		        segundoCoste = c;
+		        segundo = i;
+		    }
+		}
+		int k=20;
+		int[] padres=new int[k];
+		padres[0]=primero;
+		padres[1]=segundo;
+		//se han selecionadi los dos mejores padres y se guarda su posicion en la lista de posiciones de padres
 		return null;
 	}
 	public static int[][] generarRandomRutas(int[][] rutas, Grafo grafo,int tamaño) {
