@@ -64,17 +64,19 @@ public class Genetico {
 		
 		return 0.0;
 	}
-	public static int[] GeneticoV1(int mutts,int generaciones, int tamañoini,Grafo grafo) {
+	public static int[] GeneticoV1(int mutts,int generaciones, int tamañoPoblacion,Grafo grafo) {
 		int n=grafo.getNumNodos();
-		int[][] rutas=new int[tamañoini][n];
-		int[][] poblacion = generarRandomRutas(rutas,grafo,tamañoini);
+		int[][] rutas=new int[tamañoPoblacion][n];
+		int[][] poblacion = generarRandomRutas(rutas,grafo,tamañoPoblacion);
 		for (int i=0;i<=generaciones;i++) {
-			int[] padres=selecionarPadres(poblacion,grafo);
+			int[] padres=seleccionarPadres(poblacion,grafo,tamañoPoblacion);
+			//te da las referencias de los padres seleccionados para su repodruccion, se conservan los dos mejores para asegurar elitismo
+			
 			
 		}
 		return null;
 	}
-	private static int[] selecionarPadres(int[][] poblacion, Grafo grafo) {
+	private static int[] seleccionarPadres(int[][] poblacion, Grafo grafo,int numPadres) {
 		double[] costes = calcularCosteCOMV1(poblacion, grafo);
 		int primero = -1;
 		int segundo = -1;
@@ -93,13 +95,36 @@ public class Genetico {
 		        segundo = i;
 		    }
 		}
-		int k=20;
-		int[] padres=new int[k];
+		
+		int[] padres=new int[numPadres];
 		padres[0]=primero;
 		padres[1]=segundo;
 		//se han selecionadi los dos mejores padres y se guarda su posicion en la lista de posiciones de padres
-		return null;
+		Random rand = new Random();
+		for(int i=0;i<numPadres-2;i++) {
+			padres[i+2]=seleccionarPadreTorneo(costes,3,rand);
+		}
+		
+		return padres;
 	}
+	private static int seleccionarPadreTorneo(double[] costes, int k, Random rng) {
+		int tamaño=costes.length;
+		int mejorPadre = rng.nextInt(tamaño);
+		for (int i=0;i<k;i++) {
+			int idPadreNew = rng.nextInt(tamaño);
+			double puntuacionPadreNew=costes[idPadreNew];
+			double puntuacionPadreOld=costes[mejorPadre];
+			if(puntuacionPadreNew>puntuacionPadreOld) {
+				mejorPadre=idPadreNew;
+			}
+		}
+		return mejorPadre;
+		
+		
+	}
+	
+	
+	
 	public static int[][] generarRandomRutas(int[][] rutas, Grafo grafo,int tamaño) {
 		//se escoge un num random de la n y las poblaciones seran suceciones desde ese num ej:
 		//num:2 ruta1=23451 ruta2:34512...
