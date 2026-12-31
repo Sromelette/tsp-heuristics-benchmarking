@@ -20,7 +20,8 @@ public class test_resolvers {
 //    	Test2VecinoCercano();
     	
 //    	TestGeneticoFuncionesBascicas();
-    	TestGeneticoSesion1();
+//    	TestGeneticoSesion1();
+    	TestGeneticoSesion3();
 
     }
 
@@ -97,5 +98,17 @@ public class test_resolvers {
 	    }
 	    return sb.toString();
 	}
-
+	
+	
+	
+	private static void TestGeneticoSesion3() {
+		int[] a = {0, 1, 2, 4, 3, 5};
+		int[] b = {0, 1, 4, 2, 3, 5};
+		int[] ruta = Genetico.reproducir(a, b);
+		for(int i=0;i<ruta.length;i++) {
+			System.out.println(ruta[i]);
+		}
+		Grafo grafo=fabrica.generarGrafoRandomSI(100, 100, 1001, 543);
+		Genetico.GeneticoV1(0, 100, 100, grafo);
+	}
 }

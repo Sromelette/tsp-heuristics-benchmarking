@@ -76,7 +76,7 @@ public class Genetico {
 			poblacion=reproduccion(poblacion,padres,tamañoPoblacion,n);
 			
 		}
-		return null;
+		return poblacion[0];
 	}
 	private static int[][] reproduccion(int[][] poblacion, int[] padres, int tamañoPoblacion,int n) {
 		int[][] poblacionNueva = new int[tamañoPoblacion][n];
@@ -87,22 +87,95 @@ public class Genetico {
 			Random rand = new Random();
 			int[] rutaPadre1 = poblacion[rand.nextInt()];
 			int[] rutaPadre2 = poblacion[rand.nextInt()];
+
 			int[] ruta=reproducir(rutaPadre1,rutaPadre2);
-			
+			poblacionNueva[i]=ruta;
+			//metemos la ruta resultante del emparejamiento
 		}
-		return null;
+		return poblacionNueva;
 	}
-	private static int[] reproducir(int[] rutaPadre1, int[] rutaPadre2) {
+	public static int[] reproducir(int[] rutaPadre1, int[] rutaPadre2) {
 		
 		int n = rutaPadre1.length;
-		boolean[] visitada = new boolean[n];
+		boolean[] visitado = new boolean[n];
 		int[] rutaHija = new int[n];
 		rutaHija[0]=rutaPadre1[0];
-		visitada[rutaHija[0]]=true;
-		for (int i=0;i<n;i++) {
+		visitado[rutaHija[0]]=true;
+		int[] anexos = new int[4];
+		for (int i=0;i<n-1;i++) {
+			int buscado = rutaHija[i];
+			int posicion1 = -1;
+			int posicion2=-1;
+			
+			for (int j=0;j<n;j++) {
+				if(rutaPadre1[j]==buscado) {
+					posicion1 = j;
+					
+				}
+				if(rutaPadre2[j]==buscado) {
+					posicion2 = j;
+					
+				}
+				if(posicion1>=0 &&posicion2>=0) {
+					break;
+				}
+			}
+			if (posicion1 < 0 || posicion2 < 0) {
+			    throw new IllegalArgumentException(
+			        "Nodo " + buscado + " no encontrado (pos1=" + posicion1 + ", pos2=" + posicion2 + ")"
+			    );
+			}
+			if (posicion1==0) {
+				 anexos[0]= rutaPadre1[1];
+				 anexos[1]= rutaPadre1[n-1];
+				 
+			}
+			else if(posicion1==n-1) {
+				 anexos[0]= rutaPadre1[n-2];
+				 anexos[1]= rutaPadre1[0];
+			}
+			else {
+				anexos[0]= rutaPadre1[posicion1-1];
+				anexos[1]= rutaPadre1[posicion1+1];
+			}
+			if (posicion2==0) {
+				 anexos[2]= rutaPadre2[1];
+				 anexos[3]= rutaPadre2[n-1];
+				 
+			}
+			else if(posicion2==n-1) {
+				 anexos[2]= rutaPadre2[n-2];
+				 anexos[3]= rutaPadre2[0];
+			}
+			else {
+				anexos[2]= rutaPadre2[posicion2-1];
+				anexos[3]= rutaPadre2[posicion2+1];
+			}
+			
+			
+			boolean encontrado = false;
+			for (int anexo = 0; anexo < 4; anexo++) {
+			    int anexoActual = anexos[anexo];
+			    if (!visitado[anexoActual]) {
+			        rutaHija[i + 1] = anexoActual;
+			        visitado[anexoActual] = true;
+			        encontrado = true;
+			        break;
+			    }
+			}
+
+			if (!encontrado) {
+			    for (int candidato = 0; candidato < n; candidato++) {
+			        if (!visitado[candidato]) {
+			            rutaHija[i + 1] = candidato;
+			            visitado[candidato] = true;
+			            break;
+			        }
+			    }
+			}
 			
 		}
-		return null;
+		return rutaHija;
 	}
 	private static int[] seleccionarPadres(int[][] poblacion, Grafo grafo,int numPadres) {
 		double[] costes = calcularCosteCOMV1(poblacion, grafo);
