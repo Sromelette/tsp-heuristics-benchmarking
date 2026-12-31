@@ -63,7 +63,7 @@ public class Genetico {
 		
 		return 0.0;
 	}
-	public static int[] GeneticoV1(int mutts,int generaciones, int tamañoPoblacion,Grafo grafo) {
+	public static int[] GeneticoV1(double mutts,int generaciones, int tamañoPoblacion,Grafo grafo) {
 		int n=grafo.getNumNodos();
 		int[][] poblacion=new int[tamañoPoblacion][n];
 //		int[][] 
@@ -72,13 +72,44 @@ public class Genetico {
 		 generarPoblacionAleatoria(poblacion,grafo,rand);
 		
 		for (int i=0;i<=generaciones;i++) {
+			poblacion=mutar(poblacion,mutts,rand);
 			int[] padres=seleccionarPadres(poblacion,grafo,tamañoPoblacion);
-			System.out.println("Generacion:"+i+", mejor actual:"+calcularCosteV1(poblacion[0],grafo));
+			
+			
+			double[] sumas = calcularCosteCOMV1(poblacion,grafo);
+			double media = 0.0;
+			for (int j=0; j<sumas.length;j++) {
+				media+=sumas[j];
+			}
+			System.out.println("Generacion:"+i+", mejor actual:"+calcularCosteV1(poblacion[padres[0]],grafo)+", y la media:"+(media/sumas.length));
 			//te da las referencias de los padres seleccionados para su repodruccion, se conservan los dos mejores para asegurar elitismo
+			double[] costes = calcularCosteCOMV1(poblacion, grafo);
+			if (i == 0 || i == 4 || i == 8 || i == 12 || i % 25 == 0) {
+			    logDiversidad(i, costes);
+			}
+			
 			poblacion=reproduccion(poblacion,padres,tamañoPoblacion,n);
+			
 			
 		}
 		return poblacion[0];
+	}
+	private static int[][] mutar(int[][] poblacion,double mutts, Random rand) {
+		int numMutaciones = (int) (poblacion.length * mutts);
+		int numSwaps = numMutaciones;
+		for(int i=0;i<numMutaciones;i++) {
+			int[] mutado = poblacion[rand.nextInt(poblacion.length-1)];
+			
+			for(int j=0;j<numSwaps;j++) {
+				int posicion1 = rand.nextInt(mutado.length-1);
+				int posicion2 = rand.nextInt(mutado.length-1);
+				int vertice1 = mutado[posicion1];
+				int vertice2 = mutado[posicion2];
+				mutado[posicion1]=vertice2;
+				mutado[posicion2]=vertice1;
+			}
+		}
+		return poblacion;
 	}
 	private static int[][] reproduccion(int[][] poblacion, int[] padres, int tamañoPoblacion,int n) {
 		int[][] poblacionNueva = new int[tamañoPoblacion][n];
@@ -288,5 +319,32 @@ public class Genetico {
 	        }
 	    }
 	}
+	private static void logDiversidad(int gen, double[] costes) {
+	    double min = Double.POSITIVE_INFINITY;
+	    double max = Double.NEGATIVE_INFINITY;
+	    double suma = 0.0;
+	    Set<Long> costesUnicos = new HashSet<>();
 
+	    for (double c : costes) {
+	        if (c < min) min = c;
+	        if (c > max) max = c;
+	        suma += c;
+	        // Redondeo a 6 decimales para evitar ruido de coma flotante (ej. 4777.5015858 vs .5015859)
+	        costesUnicos.add(Math.round(c * 1_000_000.0));
+	    }
+
+	    int distintosDelMejor = 0;
+	    double umbral = min * 1.001; // 0.1% peor que el élite
+	    for (double c : costes) {
+	        if (c > umbral) {
+	            distintosDelMejor++;
+	        }
+	    }
+
+	    double media = suma / costes.length;
+	    System.out.printf(
+	        "Gen %3d | min=%.2f | media=%.2f | max=%.2f | unicos=%d/%d | >0.1%% del mejor=%d%n",
+	        gen, min, media, max, costesUnicos.size(), costes.length, distintosDelMejor
+	    );
+	}
 }

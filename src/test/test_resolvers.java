@@ -108,7 +108,14 @@ public class test_resolvers {
 		for(int i=0;i<ruta.length;i++) {
 			System.out.println(ruta[i]);
 		}
-		Grafo grafo=fabrica.generarGrafoRandomSI(15, 100, 1001, 543);
-		Genetico.GeneticoV1(0, 1000, 10000, grafo);
+		Grafo grafo=fabrica.generarGrafoRandomSI(150, 100, 1001, 543);
+		long start=System.nanoTime();
+		Genetico.GeneticoV1(0.15, 100, 1000, grafo);
+		long duration=(System.nanoTime()-start)/1000000;
+		System.out.println(duration+"Genetico");
+		long start2=System.nanoTime();
+		RutaPeso r=VecinoMasCercano.VecinoCercanoVertice(1,grafo );
+    	long duration2=(System.nanoTime()-start2)/1000000;
+    	System.out.println(duration2+"Vecino"+"y el peso:"+r.peso());
 	}
 }
