@@ -24,21 +24,20 @@ public class Genetico {
 	}
 	private static double[] calcularCosteCOMV1(int[][] rutas,Grafo grafo) {
 		
-		double[] costePorRuta = new double[rutas.length+1];
-		double media=0.0;
+		double[] costePorRuta = new double[rutas.length];
+
 		for (int j=0; j<rutas.length;j++) {
 			int[] ruta=rutas[j];
 			costePorRuta[j]=costePorRuta[j]+grafo.getDistancia(ruta[ruta.length-1], ruta[0]);
-			media+=grafo.getDistancia(ruta[ruta.length-1], ruta[0]);
+
 			for (int i=1; i<ruta.length;i++) {
 				int origen=ruta[i-1];
 				int destino=ruta[i];
 				costePorRuta[j]=costePorRuta[j]+grafo.getDistancia(origen, destino);
-				media+=grafo.getDistancia(origen, destino);
+
 			}
 		}
-		media=media/rutas.length;
-		costePorRuta[rutas.length]=media;
+
 		//el ultimo de coste por ruta lleva la media de todas
 		return costePorRuta;
 	}
@@ -66,12 +65,15 @@ public class Genetico {
 	}
 	public static int[] GeneticoV1(int mutts,int generaciones, int tamañoPoblacion,Grafo grafo) {
 		int n=grafo.getNumNodos();
-		int[][] rutas=new int[tamañoPoblacion][n];
-		int[][] poblacion = generarRandomRutas(rutas,grafo,tamañoPoblacion);
+		int[][] poblacion=new int[tamañoPoblacion][n];
+//		int[][] 
+//		poblacion = generarRandomRutas(rutas,grafo);
+		 Random rand = new Random();
+		 generarPoblacionAleatoria(poblacion,grafo,rand);
 		
 		for (int i=0;i<=generaciones;i++) {
 			int[] padres=seleccionarPadres(poblacion,grafo,tamañoPoblacion);
-			System.out.println("Generacion:"+i+", mejor actual:"+calcularCosteV1(poblacion[padres[0]],grafo));
+			System.out.println("Generacion:"+i+", mejor actual:"+calcularCosteV1(poblacion[0],grafo));
 			//te da las referencias de los padres seleccionados para su repodruccion, se conservan los dos mejores para asegurar elitismo
 			poblacion=reproduccion(poblacion,padres,tamañoPoblacion,n);
 			
@@ -83,10 +85,11 @@ public class Genetico {
 		poblacionNueva[0]=poblacion[padres[0]];
 		poblacionNueva[1]=poblacion[padres[1]];
 		//copiamos los dos mejores
+		Random rand = new Random();
 		for (int i=2;i<tamañoPoblacion;i++) {
-			Random rand = new Random();
-			int[] rutaPadre1 = poblacion[rand.nextInt()];
-			int[] rutaPadre2 = poblacion[rand.nextInt()];
+			
+			int[] rutaPadre1 = poblacion[padres[rand.nextInt(poblacion.length-1)]];
+			int[] rutaPadre2 = poblacion[padres[rand.nextInt(poblacion.length-1)]];
 
 			int[] ruta=reproducir(rutaPadre1,rutaPadre2);
 			poblacionNueva[i]=ruta;
@@ -215,7 +218,7 @@ public class Genetico {
 			int idPadreNew = rng.nextInt(tamaño);
 			double puntuacionPadreNew=costes[idPadreNew];
 			double puntuacionPadreOld=costes[mejorPadre];
-			if(puntuacionPadreNew>puntuacionPadreOld) {
+			if(puntuacionPadreNew<puntuacionPadreOld) {
 				mejorPadre=idPadreNew;
 			}
 		}
@@ -227,7 +230,7 @@ public class Genetico {
 
 	
 	
-	public static int[][] generarRandomRutas(int[][] rutas, Grafo grafo,int tamaño) {
+	public static int[][] generarRandomRutas(int[][] rutas, Grafo grafo) {
 		//se escoge un num random de la n y las poblaciones seran suceciones desde ese num ej:
 		//num:2 ruta1=23451 ruta2:34512...
 		Random rand = new Random();
@@ -242,6 +245,9 @@ public class Genetico {
 				siguiente+=1;
 			}
 			original+=1;
+			if (original>grafo.getNumNodos()-1) {
+				original=0;
+			}
 		}
 		return rutas;
 		
@@ -253,6 +259,34 @@ public class Genetico {
 			acu=acu*i;
 		}
 		return acu;
+	}
+	public static void generarPoblacionAleatoria(int[][] rutas, Grafo grafo, Random rng) {
+	    if (rutas == null || grafo == null || rng == null) {
+	        throw new IllegalArgumentException("Argumentos nulos no permitidos");
+	    }
+
+	    int n = grafo.getNumNodos();
+	    if (n <= 0) return;
+
+	    for (int j = 0; j < rutas.length; j++) {
+	        int[] ruta = rutas[j];
+	        if (ruta == null || ruta.length != n) {
+	            throw new IllegalArgumentException("Fila " + j + " con longitud inválida");
+	        }
+
+	        // 1. Identidad 0..n-1
+	        for (int i = 0; i < n; i++) {
+	            ruta[i] = i;
+	        }
+
+	        // 2. Fisher-Yates shuffle in-place
+	        for (int i = n - 1; i > 0; i--) {
+	            int k = rng.nextInt(i + 1);
+	            int tmp = ruta[i];
+	            ruta[i] = ruta[k];
+	            ruta[k] = tmp;
+	        }
+	    }
 	}
 
 }

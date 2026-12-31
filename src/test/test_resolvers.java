@@ -67,7 +67,7 @@ public class test_resolvers {
 		int n=grafo.getNumNodos();
 		int tamañoini=1000;
 		int[][] rutas=new int[tamañoini][n];
-		rutas=Genetico.generarRandomRutas(rutas,grafo,tamañoini);
+//		rutas=Genetico.generarRandomRutas(rutas,grafo,tamañoini);
 		System.out.println(formatearMatriz(rutas,tamañoini,n));
 	}
 	//siguiente funcion generada enteramente con ia
@@ -108,7 +108,7 @@ public class test_resolvers {
 		for(int i=0;i<ruta.length;i++) {
 			System.out.println(ruta[i]);
 		}
-		Grafo grafo=fabrica.generarGrafoRandomSI(100, 100, 1001, 543);
-		Genetico.GeneticoV1(0, 100, 100, grafo);
+		Grafo grafo=fabrica.generarGrafoRandomSI(15, 100, 1001, 543);
+		Genetico.GeneticoV1(0, 1000, 10000, grafo);
 	}
 }
