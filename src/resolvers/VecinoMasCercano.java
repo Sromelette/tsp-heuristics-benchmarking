@@ -52,4 +52,28 @@ public class VecinoMasCercano {
 		}
 		return mejor;
 	}
+	public static int[] VecinoCercanoVerticeIMP(int vertice, Grafo grafo) {
+		int n = grafo.getNumNodos();
+		int[] ruta =new int[n];
+		boolean[] visitado = new boolean[n];
+		visitado[vertice]=true;
+		ruta[0]=vertice;
+		int actual=vertice;
+		for(int i=0;i<n-1;i++) {
+			double mejor = -1;
+			int mejorVertice = -1;
+			for (int j=0;j<n;j++) {
+				double valorActual = grafo.getDistancia(actual, j);
+				if((!visitado[j] && j != actual&& (valorActual<mejor||mejor==-1)) ) {
+					mejor=valorActual;
+					mejorVertice = j;
+				}
+			}
+			actual=mejorVertice;
+			visitado[mejorVertice]=true;
+			ruta[i+1]=actual;
+		}
+		
+		return ruta;
+	}
 }

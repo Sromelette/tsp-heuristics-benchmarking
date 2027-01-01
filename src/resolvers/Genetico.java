@@ -72,7 +72,7 @@ public class Genetico {
 		 generarPoblacionAleatoria(poblacion,grafo,rand);
 		
 		for (int i=0;i<=generaciones;i++) {
-			poblacion=mutar(poblacion,mutts,rand);
+			poblacion=mutar(poblacion,mutts,rand,1);
 			int[] padres=seleccionarPadres(poblacion,grafo,tamañoPoblacion);
 			
 			
@@ -83,10 +83,10 @@ public class Genetico {
 			}
 			System.out.println("Generacion:"+i+", mejor actual:"+calcularCosteV1(poblacion[padres[0]],grafo)+", y la media:"+(media/sumas.length));
 			//te da las referencias de los padres seleccionados para su repodruccion, se conservan los dos mejores para asegurar elitismo
-			double[] costes = calcularCosteCOMV1(poblacion, grafo);
-			if (i == 0 || i == 4 || i == 8 || i == 12 || i % 25 == 0) {
-			    logDiversidad(i, costes);
-			}
+//			double[] costes = calcularCosteCOMV1(poblacion, grafo);
+//			if (i == 0 || i == 4 || i == 8 || i == 12 || i % 25 == 0) {
+//			    logDiversidad(i, costes);
+//			}
 			
 			poblacion=reproduccion(poblacion,padres,tamañoPoblacion,n);
 			
@@ -94,9 +94,9 @@ public class Genetico {
 		}
 		return poblacion[0];
 	}
-	private static int[][] mutar(int[][] poblacion,double mutts, Random rand) {
+	private static int[][] mutar(int[][] poblacion,double mutts, Random rand,int numSwaps) {
 		int numMutaciones = (int) (poblacion.length * mutts);
-		int numSwaps = numMutaciones;
+		
 		for(int i=0;i<numMutaciones;i++) {
 			int[] mutado = poblacion[rand.nextInt(poblacion.length-1)];
 			
@@ -105,12 +105,38 @@ public class Genetico {
 				int posicion2 = rand.nextInt(mutado.length-1);
 				int vertice1 = mutado[posicion1];
 				int vertice2 = mutado[posicion2];
+				int tmp=mutado[posicion1];
 				mutado[posicion1]=vertice2;
 				mutado[posicion2]=vertice1;
+				
 			}
 		}
 		return poblacion;
 	}
+//	private static int[][] mutar(int[][] poblacion, double mutts, Random rand, int swapsPorIndividuo) {
+//	    if (poblacion.length == 0 || mutts <= 0.0) return poblacion;
+//
+//	    int numMutaciones = (int) Math.round(poblacion.length * mutts);
+//	    numMutaciones = Math.min(numMutaciones, poblacion.length);
+//
+//	    for (int i = 0; i < numMutaciones; i++) {
+//	        int idx = rand.nextInt(poblacion.length);
+//	        int[] ruta = poblacion[idx];
+//	        int n = ruta.length;
+//	        if (n < 2) continue;
+//
+//	        for (int j = 0; j < swapsPorIndividuo; j++) {
+//	            int p1 = rand.nextInt(n);
+//	            int p2 = rand.nextInt(n);
+//	            if (p1 == p2) continue;
+//
+//	            int tmp = ruta[p1];
+//	            ruta[p1] = ruta[p2];
+//	            ruta[p2] = tmp;
+//	        }
+//	    }
+//	    return poblacion;
+//	}
 	private static int[][] reproduccion(int[][] poblacion, int[] padres, int tamañoPoblacion,int n) {
 		int[][] poblacionNueva = new int[tamañoPoblacion][n];
 		poblacionNueva[0]=poblacion[padres[0]];
@@ -237,7 +263,7 @@ public class Genetico {
 		//se han selecionadi los dos mejores padres y se guarda su posicion en la lista de posiciones de padres
 		Random rand = new Random();
 		for(int i=0;i<numPadres-2;i++) {
-			padres[i+2]=seleccionarPadreTorneo(costes,3,rand);
+			padres[i+2]=seleccionarPadreTorneo(costes,2,rand);
 		}
 		
 		return padres;
@@ -299,7 +325,7 @@ public class Genetico {
 	    int n = grafo.getNumNodos();
 	    if (n <= 0) return;
 
-	    for (int j = 0; j < rutas.length; j++) {
+	    for (int j = 0; j < rutas.length-1; j++) {
 	        int[] ruta = rutas[j];
 	        if (ruta == null || ruta.length != n) {
 	            throw new IllegalArgumentException("Fila " + j + " con longitud inválida");
@@ -318,7 +344,11 @@ public class Genetico {
 	            ruta[k] = tmp;
 	        }
 	    }
+	    rutas[rutas.length-1]=VecinoMasCercano.VecinoCercanoVerticeIMP(0, grafo);
+	    
+	    
 	}
+	//funcion logDiversidad entera con ia
 	private static void logDiversidad(int gen, double[] costes) {
 	    double min = Double.POSITIVE_INFINITY;
 	    double max = Double.NEGATIVE_INFINITY;

@@ -21,8 +21,8 @@ public class test_resolvers {
     	
 //    	TestGeneticoFuncionesBascicas();
 //    	TestGeneticoSesion1();
-    	TestGeneticoSesion3();
-
+		TestGeneticoSesion3();
+		TestVecinoYGen();
     }
 
 
@@ -108,14 +108,22 @@ public class test_resolvers {
 		for(int i=0;i<ruta.length;i++) {
 			System.out.println(ruta[i]);
 		}
-		Grafo grafo=fabrica.generarGrafoRandomSI(150, 100, 1001, 543);
+		Grafo grafo=fabrica.generarGrafoRandomSI(1500, 100, 1001, 543);
 		long start=System.nanoTime();
-		Genetico.GeneticoV1(0.15, 100, 1000, grafo);
+		Genetico.GeneticoV1(0.25, 10, 1000, grafo);
 		long duration=(System.nanoTime()-start)/1000000;
 		System.out.println(duration+"Genetico");
 		long start2=System.nanoTime();
 		RutaPeso r=VecinoMasCercano.VecinoCercanoVertice(1,grafo );
     	long duration2=(System.nanoTime()-start2)/1000000;
     	System.out.println(duration2+"Vecino"+"y el peso:"+r.peso());
+	}
+	private static void TestVecinoYGen() {
+		Grafo grafo=fabrica.generarGrafoRandomSI(10, 100, 1001, 543);
+		RutaPeso prueba = VecinoMasCercano.VecinoCercanoVertice(1, grafo);
+		System.out.println(prueba.toString());
+		int[] ruta = VecinoMasCercano.VecinoCercanoVerticeIMP(1, grafo);
+		int[][] matriz = new int[1][ruta.length];
+		System.out.println(formatearMatriz(matriz,2,2));
 	}
 }
