@@ -108,9 +108,9 @@ public class test_resolvers {
 		for(int i=0;i<ruta.length;i++) {
 			System.out.println(ruta[i]);
 		}
-		Grafo grafo=fabrica.generarGrafoRandomSI(1500, 100, 1001, 543);
+		Grafo grafo=fabrica.generarGrafoRandomSI(150, 100, 1001, 543);
 		long start=System.nanoTime();
-		Genetico.GeneticoV1(0.25, 10, 1000, grafo);
+		Genetico.GeneticoV1(0.3, 25, 1000, grafo);
 		long duration=(System.nanoTime()-start)/1000000;
 		System.out.println(duration+"Genetico");
 		long start2=System.nanoTime();

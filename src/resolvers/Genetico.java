@@ -82,11 +82,11 @@ public class Genetico {
 				media+=sumas[j];
 			}
 			System.out.println("Generacion:"+i+", mejor actual:"+calcularCosteV1(poblacion[padres[0]],grafo)+", y la media:"+(media/sumas.length));
-			//te da las referencias de los padres seleccionados para su repodruccion, se conservan los dos mejores para asegurar elitismo
-//			double[] costes = calcularCosteCOMV1(poblacion, grafo);
-//			if (i == 0 || i == 4 || i == 8 || i == 12 || i % 25 == 0) {
-//			    logDiversidad(i, costes);
-//			}
+//			te da las referencias de los padres seleccionados para su repodruccion, se conservan los dos mejores para asegurar elitismo
+			double[] costes = calcularCosteCOMV1(poblacion, grafo);
+			if (i == 0 || i == 4 || i == 8 || i == 12 || i % 25 == 0) {
+			    logDiversidad(i, costes);
+			}
 			
 			poblacion=reproduccion(poblacion,padres,tamañoPoblacion,n);
 			
@@ -139,11 +139,12 @@ public class Genetico {
 //	}
 	private static int[][] reproduccion(int[][] poblacion, int[] padres, int tamañoPoblacion,int n) {
 		int[][] poblacionNueva = new int[tamañoPoblacion][n];
+		int espacioElite=(int)tamañoPoblacion/30;
 		poblacionNueva[0]=poblacion[padres[0]];
 		poblacionNueva[1]=poblacion[padres[1]];
 		//copiamos los dos mejores
 		Random rand = new Random();
-		for (int i=2;i<tamañoPoblacion;i++) {
+		for (int i=2;i<tamañoPoblacion-espacioElite;i++) {
 			
 			int[] rutaPadre1 = poblacion[padres[rand.nextInt(poblacion.length-1)]];
 			int[] rutaPadre2 = poblacion[padres[rand.nextInt(poblacion.length-1)]];
@@ -152,8 +153,21 @@ public class Genetico {
 			poblacionNueva[i]=ruta;
 			//metemos la ruta resultante del emparejamiento
 		}
+		for (int j=tamañoPoblacion-espacioElite;j<tamañoPoblacion;j++) {
+			int[] rutaPadre1=poblacionNueva[0];
+			int[] rutaPadre2 = poblacion[padres[rand.nextInt(poblacion.length-1)]];
+			int[] ruta=reproducir(rutaPadre1,rutaPadre2);
+			poblacionNueva[j]=ruta;
+		}
+		for (int j=tamañoPoblacion-espacioElite;j<tamañoPoblacion;j++) {
+			int[] rutaPadre1=poblacionNueva[1];
+			int[] rutaPadre2 = poblacion[padres[rand.nextInt(poblacion.length-1)]];
+			int[] ruta=reproducir(rutaPadre1,rutaPadre2);
+			poblacionNueva[j]=ruta;
+		}
 		return poblacionNueva;
 	}
+	
 	public static int[] reproducir(int[] rutaPadre1, int[] rutaPadre2) {
 		
 		int n = rutaPadre1.length;
@@ -237,6 +251,13 @@ public class Genetico {
 		}
 		return rutaHija;
 	}
+//	public static int[] reproducir2(int[] rutaPadre1, int[] rutaPadre2) {
+//		int n = rutaPadre1.length;
+//		int[] rutaHija = new int[n];
+//		for (int i=0, j=1, z=2; z<n;i++,j++,z++) {
+//			
+//		}
+//	}
 	private static int[] seleccionarPadres(int[][] poblacion, Grafo grafo,int numPadres) {
 		double[] costes = calcularCosteCOMV1(poblacion, grafo);
 		int primero = -1;
@@ -262,8 +283,8 @@ public class Genetico {
 		padres[1]=segundo;
 		//se han selecionadi los dos mejores padres y se guarda su posicion en la lista de posiciones de padres
 		Random rand = new Random();
-		for(int i=0;i<numPadres-2;i++) {
-			padres[i+2]=seleccionarPadreTorneo(costes,2,rand);
+		for(int i=2;i<numPadres;i++) {
+			padres[i]=seleccionarPadreTorneo(costes,3,rand);
 		}
 		
 		return padres;
@@ -321,11 +342,12 @@ public class Genetico {
 	    if (rutas == null || grafo == null || rng == null) {
 	        throw new IllegalArgumentException("Argumentos nulos no permitidos");
 	    }
-
+	    
 	    int n = grafo.getNumNodos();
+	    int reservaVecinoCercano = (int) (n/4)*(rutas.length/4/100);
 	    if (n <= 0) return;
 
-	    for (int j = 0; j < rutas.length-1; j++) {
+	    for (int j = 0; j < rutas.length-reservaVecinoCercano; j++) {
 	        int[] ruta = rutas[j];
 	        if (ruta == null || ruta.length != n) {
 	            throw new IllegalArgumentException("Fila " + j + " con longitud inválida");
@@ -344,8 +366,9 @@ public class Genetico {
 	            ruta[k] = tmp;
 	        }
 	    }
-	    rutas[rutas.length-1]=VecinoMasCercano.VecinoCercanoVerticeIMP(0, grafo);
-	    
+	    for (int j=0;j<reservaVecinoCercano;j++) {
+	    rutas[j+rutas.length-reservaVecinoCercano]=VecinoMasCercano.VecinoCercanoVerticeIMP(j, grafo);
+	    }
 	    
 	}
 	//funcion logDiversidad entera con ia
